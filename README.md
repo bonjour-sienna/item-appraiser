@@ -22,12 +22,11 @@ cp .env.example .env   # OPENAI_API_KEY 입력
 .venv/bin/streamlit run app.py    # 웹 버전
 ```
 
-## Streamlit Community Cloud 배포
+## Vercel 배포
 
-1. https://share.streamlit.io 에서 이 저장소를 선택하고 Main file을 `app.py`로 지정
-2. Advanced settings → Python 3.11 선택
-3. Secrets에 아래처럼 입력
+`server.py`가 Streamlit 화면(app.py)을 ASGI 앱(`streamlit.starlette.App`)으로 감싸서 내보내고, Vercel이 이 `app`을 실행합니다.
 
-```toml
-OPENAI_API_KEY = "sk-..."
+```bash
+npx vercel env add OPENAI_API_KEY production   # 키 등록 (한 번만)
+npx vercel deploy --prod
 ```
