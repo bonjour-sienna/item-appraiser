@@ -17,9 +17,9 @@ st.set_page_config(page_title="아이템 감정소", page_icon="🗡️", layout
 
 # 키가 없으면 빈 화면 대신 안내를 보여 줍니다. (main.py를 불러오기 전에 확인)
 load_dotenv()
-if not os.getenv("OPENAI_API_KEY"):
+if not os.getenv("ANTHROPIC_API_KEY"):
     st.error(
-        "OPENAI_API_KEY가 설정되지 않았습니다. "
+        "ANTHROPIC_API_KEY가 설정되지 않았습니다. "
         "로컬은 .env 파일에, Vercel은 프로젝트 환경변수에 등록한 뒤 다시 실행(배포)하세요."
     )
     st.stop()

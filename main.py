@@ -16,14 +16,14 @@ from dotenv import load_dotenv
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
-from langchain_openai import ChatOpenAI
+from langchain_anthropic import ChatAnthropic
 
 load_dotenv()
-if not os.getenv("OPENAI_API_KEY"):
-    print(".env 파일에 OPENAI_API_KEY=... 를 넣고 다시 실행하세요.")
+if not os.getenv("ANTHROPIC_API_KEY"):
+    print(".env 파일에 ANTHROPIC_API_KEY=... 를 넣고 다시 실행하세요.")
     raise SystemExit
 
-model = ChatOpenAI(model="gpt-4.1-mini", temperature=0.9)
+model = ChatAnthropic(model="claude-haiku-5-5", temperature=0.9)
 parser = StrOutputParser()
 
 # ── 1) 가장 기본 체인: prompt | model | parser ─────────────────────────

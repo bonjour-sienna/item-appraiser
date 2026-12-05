@@ -17,7 +17,7 @@
 ```bash
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env   # OPENAI_API_KEY 입력
+cp .env.example .env   # ANTHROPIC_API_KEY 입력
 .venv/bin/python main.py          # 터미널 버전
 .venv/bin/streamlit run app.py    # 웹 버전
 ```
@@ -27,6 +27,6 @@ cp .env.example .env   # OPENAI_API_KEY 입력
 `server.py`가 Streamlit 화면(app.py)을 ASGI 앱(`streamlit.starlette.App`)으로 감싸서 내보내고, Vercel이 이 `app`을 실행합니다.
 
 ```bash
-npx vercel env add OPENAI_API_KEY production   # 키 등록 (한 번만)
+npx vercel env add ANTHROPIC_API_KEY production   # 키 등록 (한 번만)
 npx vercel deploy --prod
 ```
