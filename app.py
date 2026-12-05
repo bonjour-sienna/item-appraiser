@@ -6,8 +6,6 @@
 실행: .venv/bin/streamlit run app.py
 """
 import html
-import re
-
 import os
 
 import streamlit as st
@@ -112,14 +110,20 @@ div[class*="st-key-card_mythic"]    { --c: #ff4fd8; --g: rgba(255,79,216,.55); a
   text-shadow: 0 0 14px var(--g);
 }
 .origin { color: #a998d6; font-size: .9rem; }
-.stat-row { display: flex; align-items: center; gap: .6rem; margin: .35rem 0; font-size: .92rem; }
-.stat-row .lbl { width: 4.2rem; color: #d9cdfa; }
+.fx-group { margin: .9rem 0 .2rem; font-weight: 700; font-size: .9rem; letter-spacing: .03em; }
+.fx-group.buff { color: #7dffb0; }
+.fx-group.debuff { color: #ff8f8f; }
+.fx { margin: .3rem 0 .55rem; }
+.stat-row { display: flex; align-items: center; gap: .6rem; font-size: .92rem; }
+.stat-row .lbl { width: 9.5rem; color: #efe6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar { flex: 1; height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
 .bar > span { display: block; height: 100%; border-radius: 6px; animation: grow 1.2s ease-out both; }
-.bar.atk > span { background: linear-gradient(90deg, #ff6b6b, #ffb627); }
-.bar.def > span { background: linear-gradient(90deg, #4fb3ff, #9d7bff); }
+.bar.buff > span { background: linear-gradient(90deg, #2ecf8a, #b6ff6b); }
+.bar.debuff > span { background: linear-gradient(90deg, #ff4f6d, #ffb627); }
 @keyframes grow { from { width: 0 !important } }
 .stat-row .num { width: 2.8rem; text-align: right; font-weight: 700; color: #fff; }
+.fx .why { color: #a998d6; font-size: .8rem; margin: .1rem 0 0 .1rem; line-height: 1.45; }
+.fx-note { color: #7f72a8; font-size: .75rem; margin-top: .3rem; }
 .effect { margin: .5rem 0 .2rem; padding: .5rem .75rem; border-radius: 10px;
   background: rgba(157,123,255,.12); border-left: 3px solid #9d7bff; font-size: .92rem; }
 .lore { margin: .8rem 0; font-style: italic; color: #e6dcff; line-height: 1.7;
@@ -158,33 +162,27 @@ if "history" not in st.session_state:
     st.session_state.history = []
 
 
-def parse_stats(text: str) -> tuple[int | None, int | None, str]:
-    """'공격력 150 / 방어력 50 / 특수효과: ...' 형태에서 숫자와 효과를 뽑아냅니다."""
-    atk = re.search(r"공격력\s*[:：]?\s*(\d+)", text)
-    dfn = re.search(r"방어력\s*[:：]?\s*(\d+)", text)
-    eff = re.search(r"특수효과\s*[:：]?\s*(.+)", text, re.S)
-    return (
-        int(atk.group(1)) if atk else None,
-        int(dfn.group(1)) if dfn else None,
-        (eff.group(1) if eff else text).strip(),
-    )
-
-
-def stat_bar(label: str, value: int | None, kind: str) -> str:
-    if value is None:
+def effect_rows(effects: list[dict], kind: str, title: str) -> str:
+    """버프(얻는 것) 또는 디버프(치르는 대가)를 막대와 근거 한 줄로 그립니다."""
+    e = html.escape
+    rows = [fx for fx in effects if fx["kind"] == kind]
+    if not rows:
         return ""
-    pct = max(3, min(100, value / 999 * 100))
-    return (
-        f'<div class="stat-row"><span class="lbl">{label}</span>'
-        f'<div class="bar {kind}"><span style="width:{pct:.0f}%"></span></div>'
-        f'<span class="num">{value}</span></div>'
+    body = "".join(
+        f'<div class="fx"><div class="stat-row">'
+        f'<span class="lbl">{e(fx["emoji"])} {e(fx["name"])}</span>'
+        f'<div class="bar {kind}"><span style="width:{max(3, fx["power"])}%"></span></div>'
+        f'<span class="num">{fx["power"]}</span></div>'
+        f'<div class="why">{e(fx["reason"])}</div></div>'
+        for fx in sorted(rows, key=lambda fx: -fx["power"])
     )
+    return f'<div class="fx-group {kind}">{title}</div>{body}'
 
 
 def show_card(idx: int, item: dict, pitch: str | None = None) -> str:
     """카드를 그립니다. pitch가 없으면 상인 대사를 stream으로 실시간 생성해 돌려줍니다."""
     r = rarity_of(item)
-    atk, dfn, effect = parse_stats(item["stats"])
+    effects = item["stats"]["effects"]
     e = html.escape  # LLM이 만든 글자를 HTML에 넣을 때는 이스케이프
     name = item["name"].strip("'‘’\" ")
 
@@ -194,11 +192,10 @@ def show_card(idx: int, item: dict, pitch: str | None = None) -> str:
 <span class="badge">{e(item['rarity'])}</span>
 <div class="item-name">{e(name)}</div>
 <div class="origin">🍙 원재료 · {e(item['food'])}</div>
-<div style="margin-top:.8rem">
-  {stat_bar("⚔️ 공격력", atk, "atk")}
-  {stat_bar("🛡️ 방어력", dfn, "def")}
-</div>
-<div class="effect">✨ {e(effect)}</div>
+{effect_rows(effects, "buff", "💚 얻는 것")}
+{effect_rows(effects, "debuff", "💔 치르는 대가")}
+<div class="fx-note">※ 실제 영양 성분을 바탕으로 AI가 어림잡은 재미용 수치예요. 실제 제품과 다를 수 있어요.</div>
+<div class="effect">✨ {e(item["stats"]["special"])}</div>
 <div class="lore">📜 {e(item['lore'])}</div>
 <div class="merchant-label">🧙 떠돌이 상인의 한마디</div>
 """,

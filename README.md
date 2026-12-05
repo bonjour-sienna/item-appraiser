@@ -6,11 +6,14 @@
 
 | 문법 | 하는 일 |
 |---|---|
-| `prompt \| model \| parser` | 아이템 이름·전설·능력치 체인 |
+| `prompt \| model \| parser` | 전설·상인 대사 체인 |
+| `model.with_structured_output(스키마)` | JSON으로 받기: 능력치(먹으면 실제로 얻는 효과와 치르는 대가), 이름 후보 5개와 그중 가장 웃긴 것 |
 | `RunnableParallel` | 세 체인을 동시에 실행 |
-| `RunnableLambda` | 파이썬 함수로 등급 판정 |
+| `RunnableLambda` | 파이썬 함수로 등급 판정 (효과가 셀수록 높은 등급) |
 | `RunnablePassthrough.assign` | 결과에 등급 키 덧붙이기 |
 | `.invoke` / `.batch` / `.stream` | 하나 / 여러 개 / 상인 대사 실시간 출력 |
+
+이름 짓기는 드립 감각이 필요해서 `claude-sonnet-5-5`(effort `medium`)를, 나머지는 빠르고 싼 `claude-haiku-5-5`를 씁니다.
 
 ## 로컬 실행
 
